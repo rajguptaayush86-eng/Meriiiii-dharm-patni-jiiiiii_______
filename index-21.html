@@ -1,0 +1,1426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#07040d">
+<title>The Multiverse Portal</title>
+<style>
+  :root{
+    --bg:#07040d;
+    --panel:rgba(18,10,28,.88);
+    --panel2:rgba(255,255,255,.05);
+    --line:rgba(255,255,255,.12);
+    --text:#fff;
+    --muted:rgba(255,255,255,.56);
+    --purple:#a855f7;
+    --pink:#ec4899;
+    --danger:#fda4af;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%;width:100%}
+  body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:hidden;padding-bottom:110px;-webkit-tap-highlight-color:transparent}
+  button,input,textarea{font:inherit}
+  button{cursor:pointer}
+
+  #bgLayer{position:fixed;inset:0;z-index:-20;overflow:hidden;background:
+    radial-gradient(circle at 18% 12%,rgba(168,85,247,.24),transparent 44%),
+    radial-gradient(circle at 82% 14%,rgba(236,72,153,.16),transparent 42%),
+    radial-gradient(circle at 50% 100%,rgba(79,70,229,.14),transparent 48%),
+    var(--bg)}
+  #bgImage,#bgVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;filter:brightness(.62) saturate(1.08)}
+  .bgShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,3,10,.38),rgba(5,3,10,.82))}
+  .orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.28;pointer-events:none}
+  .orb.one{width:260px;height:260px;background:#9333ea;left:-110px;top:18%;animation:drift1 11s ease-in-out infinite alternate}
+  .orb.two{width:260px;height:260px;background:#db2777;right:-110px;bottom:15%;animation:drift2 13s ease-in-out infinite alternate}
+  @keyframes drift1{to{transform:translate(120px,60px) scale(1.18)}}
+  @keyframes drift2{to{transform:translate(-90px,-70px) scale(1.2)}}
+
+  header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 12px;background:rgba(7,4,13,.76);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+  .logo{font:700 18px/1 Georgia,"Times New Roman",serif;letter-spacing:.4px;white-space:nowrap}
+  .logo span{display:block;margin-top:4px;font:8px/1 Inter,sans-serif;letter-spacing:3px;color:#f0abfc}
+  .headBtns{display:flex;gap:7px}
+
+  .btn{border:0;border-radius:11px;padding:10px 14px;color:#fff;background:linear-gradient(135deg,var(--purple),var(--pink));box-shadow:0 7px 22px rgba(168,85,247,.16);font-size:13px;font-weight:600;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:scale(.95)}
+  .btn.secondary{background:rgba(255,255,255,.07);border:1px solid var(--line)}
+  .btn.danger{background:rgba(239,68,68,.08);color:var(--danger);border:1px solid rgba(251,113,133,.28)}
+  .btn.small{padding:8px 11px;font-size:12px}
+  .btn.full{width:100%}
+
+  main{width:min(900px,100%);margin:auto;padding:20px 13px calc(55px + env(safe-area-inset-bottom))}
+  .hero{position:relative;overflow:hidden;padding:30px 18px;margin-bottom:22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(140deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 20px 70px rgba(0,0,0,.22)}
+  .hero h1{font:700 clamp(32px,8vw,48px)/1.05 Georgia,"Times New Roman",serif;margin-bottom:9px;position:relative;z-index:1}
+  .hero h1 span{background:linear-gradient(90deg,#f0abfc,#c084fc,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{position:relative;z-index:1;color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:17px}
+  .heroBtns{display:flex;gap:7px;flex-wrap:wrap}
+
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+  .toolbar h2{font:700 21px/1 Georgia,"Times New Roman",serif}
+  #search{width:190px;max-width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;outline:none;color:#fff;background:rgba(255,255,255,.05)}
+  #search:focus,input:focus,textarea:focus{border-color:rgba(240,171,252,.5);box-shadow:0 0 0 3px rgba(168,85,247,.08)}
+  #search::placeholder,input::placeholder,textarea::placeholder{color:rgba(255,255,255,.32)}
+
+  .card{overflow:hidden;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.045);margin-bottom:13px;box-shadow:0 12px 40px rgba(0,0,0,.14);animation:cardIn .28s ease both}
+  @keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .cardMedia{height:180px;background:#160d25;overflow:hidden}
+  .cardMedia img,.cardMedia video{width:100%;height:100%;object-fit:cover;display:block}
+  .cardBody{padding:14px}
+  .cardTitle{font:700 19px/1.1 Georgia,"Times New Roman",serif;margin-bottom:5px}
+  .cardDesc{font-size:12.5px;line-height:1.5;color:var(--muted);margin-bottom:7px}
+  .cardUrl{font-size:11px;color:#f0abfc;word-break:break-all;margin-bottom:11px}
+  .cardActions{display:flex;gap:7px}
+  .cardActions .btn{flex:1}
+  .empty{text-align:center;padding:36px 14px;color:var(--muted);border:1px dashed rgba(240,180,255,.2);border-radius:13px;line-height:1.7}
+
+  .panel{margin-top:16px;padding:17px;border-radius:16px;border:1px solid var(--line);background:rgba(12,7,20,.94);box-shadow:0 22px 70px rgba(0,0,0,.28)}
+  .panel h2{font:700 21px/1 Georgia,"Times New Roman",serif;margin-bottom:14px}
+  .hidden{display:none !important}
+  .group{margin-bottom:11px}
+  .label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+  .input,.textarea,.codeArea{width:100%;border:1px solid var(--line);outline:0;border-radius:9px;padding:10px 12px;color:#fff;background:rgba(255,255,255,.045)}
+  .textarea{min-height:74px;resize:vertical}
+  .codeArea{min-height:95px;font-size:11px;resize:vertical}
+
+  .mediaPickGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .filePick{min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;padding:9px;border:1px dashed rgba(240,180,255,.25);border-radius:9px;background:rgba(255,255,255,.035);font-size:11px;cursor:pointer}
+  .filePick:active{transform:scale(.98)}
+  .filePick input{display:none}
+  .preview{display:none;margin-top:9px;border-radius:10px;overflow:hidden;background:#0a0710;border:1px solid rgba(255,255,255,.08)}
+  .preview img,.preview video{display:block;width:100%;max-height:240px;object-fit:cover}
+  .msg{display:none;margin-top:9px;padding:9px 11px;border-radius:8px;font-size:12px}
+  .msg.error{display:block;background:rgba(239,68,68,.13);color:#fca5a5}
+  .msg.ok{display:block;background:rgba(34,197,94,.13);color:#86efac}
+
+  .shareHelp{color:var(--muted);font-size:12px;line-height:1.5;margin-bottom:10px}
+  .historyItem{padding:11px 12px;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.035)}
+  .historyTitle{font-size:13px;font-weight:700;margin-bottom:4px}
+  .historyMeta{font-size:11px;color:var(--muted);line-height:1.5}
+
+
+  #musicButton{position:fixed;right:16px;bottom:calc(17px + env(safe-area-inset-bottom));z-index:600;width:58px;height:58px;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;font-size:22px;box-shadow:0 8px 34px rgba(168,85,247,.45);display:flex;align-items:center;justify-content:center}
+  #musicButton.playing{animation:pulse 1.35s ease-in-out infinite}
+  @keyframes pulse{50%{box-shadow:0 8px 52px rgba(236,72,153,.78)}}
+
+  #musicPanel{position:fixed;right:84px;bottom:calc(17px + env(safe-area-inset-bottom));z-index:590;width:min(360px,calc(100vw - 100px));display:none;padding:10px;border-radius:13px;background:rgba(10,6,15,.97);border:1px solid var(--line);box-shadow:0 22px 60px rgba(0,0,0,.35)}
+  #musicFrame{display:block;width:100%;height:270px;min-height:200px;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#000}
+  #musicFrame iframe{display:block;width:100%;height:100%;border:0;border-radius:9px}
+  #musicLabel{font-size:11px;color:var(--muted);padding:7px 3px 1px}
+
+  .ripple{position:fixed;z-index:5000;pointer-events:none;width:0;height:0;border:2px solid rgba(192,132,252,.8);border-radius:50%;transform:translate(-50%,-50%);animation:ripple .92s ease-out forwards}
+  @keyframes ripple{to{width:205px;height:205px;opacity:0}}
+  .floatText{position:fixed;z-index:5001;pointer-events:none;white-space:nowrap;max-width:90vw;font:700 clamp(16px,4.5vw,24px) Georgia,"Times New Roman",serif;text-shadow:0 0 10px rgba(255,255,255,.6),0 0 22px rgba(236,72,153,.65);animation:floatText 2.7s ease-out forwards}
+  @keyframes floatText{0%{opacity:0;transform:translate(-50%,0) scale(.5)}20%{opacity:1;transform:translate(-50%,-14px) scale(1.04)}100%{opacity:0;transform:translate(-50%,-122px) scale(.9)}}
+
+  .smallNote{font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
+
+  @media(max-width:600px){
+    .logo{font-size:16px}
+    .headBtns .btn{padding:8px 10px;font-size:11px}
+    main{padding-left:11px;padding-right:11px}
+    .hero{padding:27px 16px}
+    .heroBtns{flex-direction:column}
+    .heroBtns .btn{width:100%}
+    #search{width:100%}
+    .mediaPickGrid{grid-template-columns:1fr}
+    .cardMedia{height:165px}
+    .cardActions{flex-direction:column}
+    #musicPanel{right:82px;width:min(330px,calc(100vw - 95px))}
+  }
+</style>
+</head>
+<body>
+
+<div id="bgLayer">
+  <img id="bgImage" alt="">
+  <video id="bgVideo" muted loop playsinline></video>
+  <div class="bgShade"></div>
+</div>
+
+<div class="orb one"></div>
+<div class="orb two"></div>
+
+<header>
+  <div class="logo">THE MULTIVERSE<span>PORTAL</span></div>
+  <div class="headBtns">
+    <button id="historyBtn" class="btn secondary" type="button">History</button>
+    <button id="shareBtn" class="btn secondary" type="button">Share</button>
+    <button id="connectBtn" class="btn secondary" type="button">🤝 Link</button>
+    <button id="addBtn" class="btn" type="button">+ Add</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Enter the <span>unknown.</span></h1>
+    <p>Tap anywhere for soft circles &amp; names. Build, customize and expand your multiverse.</p>
+    <div class="heroBtns">
+      <button id="createBtn" class="btn" type="button">✦ Create Universe</button>
+      <button id="portalBtn" class="btn secondary" type="button">🌌 Customize Multiverse</button>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <h2>Your Universes</h2>
+    <input id="search" type="search" placeholder="Search..." autocomplete="off">
+  </div>
+
+  <div id="list"></div>
+
+  <section id="universePanel" class="panel hidden">
+    <h2 id="universePanelTitle">New Universe</h2>
+
+    <div class="group">
+      <label class="label" for="name">Name *</label>
+      <input id="name" class="input" type="text" placeholder="My World" autocomplete="off">
+    </div>
+
+    <div class="group">
+      <label class="label" for="url">Website URL *</label>
+      <input id="url" class="input" type="text" placeholder="https://..." inputmode="url" autocomplete="off">
+    </div>
+
+    <div class="group">
+      <label class="label" for="desc">Description</label>
+      <textarea id="desc" class="textarea" placeholder="Optional..."></textarea>
+    </div>
+
+    <div class="group">
+      <label class="label">Universe Photo / Video</label>
+      <div class="mediaPickGrid">
+        <label class="filePick">📷 Camera<input id="uCamera" type="file" accept="image/*,video/*" capture="environment"></label>
+        <label class="filePick">🖼️ Gallery<input id="uGallery" type="file" accept="image/*,video/*"></label>
+        <label class="filePick">📁 Files<input id="uFiles" type="file" accept="image/*,video/*"></label>
+      </div>
+      <div id="uPreview" class="preview"></div>
+      <button id="uRemoveMedia" class="btn danger full" type="button" style="margin-top:8px">✕ Remove Media</button>
+      <div class="smallNote">There is no hard-coded universe count or media count. Your actual browser storage quota is the only practical limit.</div>
+    </div>
+
+    <div id="formMsg" class="msg"></div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+      <button id="saveBtn" class="btn" type="button">Save Universe</button>
+      <button id="cancelBtn" class="btn secondary" type="button">Cancel</button>
+    </div>
+  </section>
+
+  <section id="portalPanel" class="panel hidden">
+    <h2>🌌 Multiverse Appearance</h2>
+    <p class="shareHelp">Change the visual background of the entire portal. Use camera, gallery or files for a photo or video.</p>
+
+    <div class="mediaPickGrid">
+      <label class="filePick">📷 Camera<input id="pCamera" type="file" accept="image/*,video/*" capture="environment"></label>
+      <label class="filePick">🖼️ Gallery<input id="pGallery" type="file" accept="image/*,video/*"></label>
+      <label class="filePick">📁 Files<input id="pFiles" type="file" accept="image/*,video/*"></label>
+    </div>
+
+    <div id="pPreview" class="preview"></div>
+    <button id="pRemove" class="btn danger full" type="button" style="margin-top:8px">✕ Remove Portal Media</button>
+    <div id="pMsg" class="msg"></div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+      <button id="pSave" class="btn" type="button">Save Multiverse Appearance</button>
+      <button id="pClose" class="btn secondary" type="button">Close</button>
+    </div>
+  </section>
+
+  <section id="historyPanel" class="panel hidden">
+    <h2>🕘 Universe History</h2>
+    <div id="historySummary" class="shareHelp">No history yet.</div>
+    <div id="historyList"></div>
+    <button id="clearHistory" class="btn danger full" type="button" style="margin-top:10px">Clear History</button>
+    <button id="closeHistory" class="btn secondary full" type="button" style="margin-top:8px">Close</button>
+  </section>
+
+  <section id="sharePanel" class="panel hidden">
+    <h2>🔗 Share / Import</h2>
+    <p class="shareHelp">Share codes contain universe metadata. Large local photos/videos are kept on the device and are not put into the text code.</p>
+
+    <div class="group">
+      <label class="label" for="shareCode">Your Share Code</label>
+      <textarea id="shareCode" class="codeArea" readonly></textarea>
+      <button id="copyBtn" class="btn full" type="button" style="margin-top:7px">Copy Code</button>
+    </div>
+
+    <div class="group" style="margin-top:14px">
+      <label class="label" for="importCode">Paste Code to Import</label>
+      <textarea id="importCode" class="codeArea" placeholder="Paste code here..."></textarea>
+      <button id="importBtn" class="btn full" type="button" style="margin-top:7px">Import</button>
+    </div>
+
+    <button id="closeShare" class="btn secondary full" type="button">Close</button>
+  </section>
+</main>
+
+<!-- Firebase is used only for optional cross-device sharing/sync.
+     Replace the CONFIG placeholders below with your Firebase Web App config. -->
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+
+<section id="connectPanel" class="panel hidden" style="position:relative;z-index:120;max-width:900px;margin:16px auto;padding-left:13px;padding-right:13px">
+  <div style="padding:17px;border-radius:16px;border:1px solid var(--line);background:rgba(12,7,20,.94);box-shadow:0 22px 70px rgba(0,0,0,.28)">
+    <h2 style="font:700 21px/1 Georgia,"Times New Roman",serif;margin-bottom:10px">🤝 Pati–Patni Multiverse Link</h2>
+    <p class="shareHelp">Create your own short code, share the invite link, and the other person can enter that code. Once connected, their existing universes are added to yours and future universes can sync automatically.</p>
+    <div class="group">
+      <label class="label" for="myLinkCode">Your code</label>
+      <div style="display:flex;gap:7px">
+        <input id="myLinkCode" class="input" type="text" maxlength="32" placeholder="e.g. 4 or JANN" autocomplete="off">
+        <button id="claimCodeBtn" class="btn" type="button">Create / Claim</button>
+      </div>
+      <div id="myInviteLink" class="smallNote"></div>
+    </div>
+    <div class="group">
+      <label class="label" for="joinCode">Enter the other person's code</label>
+      <div style="display:flex;gap:7px">
+        <input id="joinCode" class="input" type="text" maxlength="32" placeholder="e.g. 4" autocomplete="off">
+        <button id="joinCodeBtn" class="btn" type="button">Join</button>
+      </div>
+    </div>
+    <div id="connectionStatus" class="msg"></div>
+    <div id="connectionsList" style="margin-top:10px"></div>
+    <button id="closeConnect" class="btn secondary full" type="button" style="margin-top:10px">Close</button>
+  </div>
+</section>
+
+<button id="musicButton" type="button" aria-label="Play Moonlight" title="Play Moonlight">🌙</button>
+
+<div id="musicPanel" aria-live="polite">
+  <div id="musicFrame" title="Moonlight"></div>
+  <div id="musicLabel">Moonlight • 8F7Q-4PZCjA</div>
+  <div id="musicStatus" class="status" style="margin-top:7px">YouTube player loading…</div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= OPTIONAL REALTIME COLLABORATION =================
+     GitHub Pages is static, so it cannot by itself remember a relationship
+     between two different devices. Firebase Realtime Database supplies the
+     small server-side layer required for invite codes and live syncing.
+     Put your Firebase Web App config here. The site still works locally if
+     the config is left as placeholders.
+  */
+  const FIREBASE_CONFIG = {
+    apiKey: 'PASTE_YOUR_FIREBASE_API_KEY',
+    authDomain: 'PASTE_YOUR_PROJECT.firebaseapp.com',
+    databaseURL: 'https://PASTE_YOUR_PROJECT-default-rtdb.firebaseio.com',
+    projectId: 'PASTE_YOUR_PROJECT',
+    storageBucket: 'PASTE_YOUR_PROJECT.firebasestorage.app',
+    messagingSenderId: 'PASTE_YOUR_SENDER_ID',
+    appId: 'PASTE_YOUR_APP_ID'
+  };
+
+  const COLLAB_ENABLED = !Object.values(FIREBASE_CONFIG).some(v => String(v).includes('PASTE_YOUR_'));
+  const SONG_ID = '8F7Q-4PZCjA';
+  const DB_NAME = 'MultiversePortalDB';
+  const DB_VERSION = 2;
+  const UNIVERSE_STORE = 'universes';
+  const HISTORY_STORE = 'history';
+  const MEDIA_STORE = 'media';
+  const SETTINGS_STORE = 'settings';
+  const PET_NAMES = [
+    'My therapist 💔❤️‍🩹',
+    'My medicine 💔❤️‍🩹',
+    'My doctor 💔❤️‍🩹',
+    'Meriiiii deviiii jiiii 💔❤️‍🩹',
+    'Meriiiii dharm patni jiiiiii 🌚☠️🤪',
+    'Meriiiii jannnnnnnnnnnnnnn 🌚☠️🤪',
+    'Meriiiii rasmalai 🌚☠️🤪',
+    'Meriiiii darling 🌚☠️🤪',
+    'Meriiiii sweetheart 🌚☠️🤪',
+    'Meriiiii honey 🌚☠️🤪',
+    'Meriiiii sona 🌚☠️🤪',
+    'Meriiiii babygirl 🌚☠️🤪',
+    'Meriiiii goodgirl baby 🌚☠️🤪',
+    'Meriiiii princess 🌚☠️🤪',
+    'Meriiiii Queen 🌚☠️😭😭',
+    'Meriiiii malkin 🌚☠️😭😭',
+    'Meriiiii mommy 🌚☠️😭😭',
+    'Mere baccho ki ma 🌚☠️🤪',
+    'Bhais kahinki 🌚☠️😤',
+    'Gand chatoli 😤☠️',
+    'Motki kahinki 😤☠️',
+    'Mere poto ki dadi 🌚☠️🤪'
+  ];
+
+  const $ = id => document.getElementById(id);
+  const state = {
+    db: null,
+    universes: [],
+    editingId: null,
+    pendingUniverseMedia: null,
+    removeUniverseMedia: false,
+    pendingPortalMedia: null,
+    currentPortalObjectUrl: null,
+    currentMusic: false,
+    history: [],
+    firebase: null,
+    firebaseUser: null,
+    connections: {},
+    syncUnsubs: {}
+  };
+
+  function uid(prefix){
+    if(window.crypto && typeof window.crypto.randomUUID === 'function') return prefix + '_' + window.crypto.randomUUID();
+    return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+  }
+
+  function escapeHTML(value){
+    return String(value == null ? '' : value)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;')
+      .replace(/'/g,'&#039;');
+  }
+
+  function fileType(fileOrBlob){
+    return fileOrBlob && typeof fileOrBlob.type === 'string' && fileOrBlob.type.indexOf('video/') === 0 ? 'video' : 'image';
+  }
+
+  function showMsg(elId, text, kind){
+    const el = $(elId);
+    el.textContent = text;
+    el.className = 'msg ' + (kind === 'error' ? 'error' : 'ok');
+  }
+
+  function clearMsg(elId){
+    const el = $(elId);
+    el.textContent = '';
+    el.className = 'msg';
+  }
+
+  function openDB(){
+    return new Promise((resolve,reject)=>{
+      if(!('indexedDB' in window)){
+        reject(new Error('IndexedDB unavailable')); return;
+      }
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = event => {
+        const db = event.target.result;
+        if(!db.objectStoreNames.contains(UNIVERSE_STORE)) db.createObjectStore(UNIVERSE_STORE, {keyPath:'id'});
+        if(!db.objectStoreNames.contains(MEDIA_STORE)) db.createObjectStore(MEDIA_STORE);
+        if(!db.objectStoreNames.contains(SETTINGS_STORE)) db.createObjectStore(SETTINGS_STORE, {keyPath:'key'});
+        if(!db.objectStoreNames.contains(HISTORY_STORE)) db.createObjectStore(HISTORY_STORE, {keyPath:'id'});
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('Could not open database'));
+    });
+  }
+
+  function idbRequest(storeName, mode, operation){
+    return new Promise((resolve,reject)=>{
+      if(!state.db){ reject(new Error('Database is not ready')); return; }
+      const tx = state.db.transaction(storeName, mode);
+      const store = tx.objectStore(storeName);
+      let req;
+      try { req = operation(store); } catch(err){ reject(err); return; }
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('Database request failed'));
+    });
+  }
+
+  const dbPutUniverse = u => idbRequest(UNIVERSE_STORE,'readwrite',store => store.put(u));
+  const dbDeleteUniverse = id => idbRequest(UNIVERSE_STORE,'readwrite',store => store.delete(id));
+  const dbPutMedia = (key, blob) => idbRequest(MEDIA_STORE,'readwrite',store => store.put(blob,key));
+  const dbGetMedia = key => idbRequest(MEDIA_STORE,'readonly',store => store.get(key));
+  const dbDeleteMedia = key => idbRequest(MEDIA_STORE,'readwrite',store => store.delete(key));
+  const dbGetSetting = key => idbRequest(SETTINGS_STORE,'readonly',store => store.get(key));
+  const dbPutSetting = (key,value) => idbRequest(SETTINGS_STORE,'readwrite',store => store.put({key,value}));
+  const dbDeleteSetting = key => idbRequest(SETTINGS_STORE,'readwrite',store => store.delete(key));
+  const dbPutHistory = entry => idbRequest(HISTORY_STORE,'readwrite',store => store.put(entry));
+  const dbGetAllHistory = () => new Promise((resolve,reject)=>{
+    const tx = state.db.transaction(HISTORY_STORE,'readonly');
+    const req = tx.objectStore(HISTORY_STORE).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+  const dbClearHistory = () => new Promise((resolve,reject)=>{
+    const tx = state.db.transaction(HISTORY_STORE,'readwrite');
+    const req = tx.objectStore(HISTORY_STORE).clear();
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+
+  function normalizeCode(raw){
+    return String(raw || '').trim().toUpperCase().replace(/\s+/g,'');
+  }
+
+  function validLinkCode(raw){
+    const code = normalizeCode(raw);
+    return /^[A-Z0-9][A-Z0-9_-]{0,31}$/.test(code) ? code : null;
+  }
+
+  function firebaseReady(){
+    return COLLAB_ENABLED && !!state.firebase && !!state.firebaseUser;
+  }
+
+  function connectionStatus(text, kind){
+    showMsg('connectionStatus', text, kind);
+  }
+
+  async function initFirebase(){
+    if(!COLLAB_ENABLED){
+      connectionStatus('Realtime sharing is not configured yet. Add your Firebase Web App config in FIREBASE_CONFIG.', 'error');
+      return;
+    }
+    try{
+      if(!window.firebase) throw new Error('Firebase SDK did not load');
+      if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      state.firebase = firebase.database();
+      await firebase.auth().signInAnonymously();
+      state.firebaseUser = firebase.auth().currentUser;
+      if(!state.firebaseUser) throw new Error('Anonymous sign-in did not return a user');
+      connectionStatus('Realtime sharing is connected.', 'ok');
+      await loadConnections();
+      await startAllConnectionListeners();
+      startOwnConnectionListener();
+      await renderConnections();
+    }catch(err){
+      console.error('Firebase initialization failed:', err);
+      state.firebase = null;
+      state.firebaseUser = null;
+      connectionStatus('Realtime sharing could not connect. Your local universes still work.', 'error');
+    }
+  }
+
+  async function loadConnections(){
+    if(!firebaseReady()) return;
+    const snap = await state.firebase.ref('users/' + state.firebaseUser.uid + '/connections').once('value');
+    state.connections = snap.val() || {};
+  }
+
+  async function claimShareCode(){
+    if(!firebaseReady()){ connectionStatus('Configure Firebase first, then try again.', 'error'); return; }
+    const code = validLinkCode($('myLinkCode').value);
+    if(!code){ connectionStatus('Use 1–32 letters, numbers, _ or -. A code like 4 is valid.', 'error'); return; }
+    const ref = state.firebase.ref('shareCodes/' + code);
+    try{
+      const result = await ref.transaction(current => {
+        if(current === null) return {ownerUid:state.firebaseUser.uid, createdAt:firebase.database.ServerValue.TIMESTAMP};
+        if(current.ownerUid === state.firebaseUser.uid) return current;
+        return;
+      });
+      if(!result.committed){
+        connectionStatus('That code is already owned by another person. Choose another code.', 'error');
+        return;
+      }
+      const invite = location.origin + location.pathname + '#join=' + encodeURIComponent(code);
+      $('myLinkCode').value = code;
+      $('myInviteLink').textContent = 'Invite link: ' + invite;
+      connectionStatus('Code ' + code + ' is ready. Share the invite link or just tell them the code.', 'ok');
+      await addHistory('share',{code});
+    }catch(err){
+      console.error('Claim code failed:', err);
+      connectionStatus('Could not create the code. Check your Firebase database rules.', 'error');
+    }
+  }
+
+  async function joinShareCode(){
+    if(!firebaseReady()){ connectionStatus('Configure Firebase first, then try again.', 'error'); return; }
+    const code = validLinkCode($('joinCode').value);
+    if(!code){ connectionStatus('Enter a valid code such as 4 or JANN.', 'error'); return; }
+    try{
+      const codeSnap = await state.firebase.ref('shareCodes/' + code).once('value');
+      const record = codeSnap.val();
+      if(!record || !record.ownerUid){ connectionStatus('That code does not exist.', 'error'); return; }
+      if(record.ownerUid === state.firebaseUser.uid){ connectionStatus('You cannot join your own code.', 'error'); return; }
+
+      const partnerUid = record.ownerUid;
+      const now = firebase.database.ServerValue.TIMESTAMP;
+      await state.firebase.ref('users/' + state.firebaseUser.uid + '/connections/' + partnerUid).set({code, partnerUid, role:'partner', since:now});
+      await state.firebase.ref('users/' + partnerUid + '/connections/' + state.firebaseUser.uid).set({code, partnerUid:state.firebaseUser.uid, role:'owner', since:now});
+      await state.firebase.ref('shareCodes/' + code + '/partnerUid').set(state.firebaseUser.uid);
+
+      state.connections[partnerUid] = {code, partnerUid, role:'partner'};
+      await importRemoteSnapshot(partnerUid, code, true);
+      await startConnectionListener(partnerUid, code);
+      await renderConnections();
+      await renderHistory();
+      connectionStatus('Connected with code ' + code + '. Existing universes were added, and future universes will sync.', 'ok');
+      $('joinCode').value = '';
+    }catch(err){
+      console.error('Join failed:', err);
+      connectionStatus('Could not join. Check your Firebase database rules.', 'error');
+    }
+  }
+
+  function remoteUniverseFromLocal(u){
+    return {id:String(u.id), name:String(u.name||'Unnamed Universe'), url:String(u.url||''), description:String(u.description||''), created:Number(u.created)||Date.now(), updatedAt:firebase.database.ServerValue.TIMESTAMP};
+  }
+
+  async function publishUniverse(u){
+    if(!firebaseReady()) return;
+    try{
+      await state.firebase.ref('users/' + state.firebaseUser.uid + '/universes/' + u.id).set(remoteUniverseFromLocal(u));
+    }catch(err){ console.error('Publish universe failed:', err); }
+  }
+
+  async function publishAllUniverses(){
+    if(!firebaseReady()) return;
+    const updates = {};
+    state.universes.forEach(u => { updates['users/' + state.firebaseUser.uid + '/universes/' + u.id] = remoteUniverseFromLocal(u); });
+    if(Object.keys(updates).length) await state.firebase.ref().update(updates);
+  }
+
+  async function importRemoteSnapshot(ownerUid, code, recordHistory){
+    if(!firebaseReady()) return;
+    const snap = await state.firebase.ref('users/' + ownerUid + '/universes').once('value');
+    const remote = snap.val() || {};
+    let added = 0;
+    let changed = 0;
+    const existingByRemote = new Map(state.universes.filter(u=>u.remoteOwnerUid===ownerUid).map(u=>[u.remoteUniverseId,u]));
+    for(const [remoteId, item] of Object.entries(remote)){
+      const existing = existingByRemote.get(remoteId);
+      const imported = {
+        id: existing ? existing.id : uid('remote'),
+        remoteOwnerUid: ownerUid,
+        remoteUniverseId: remoteId,
+        sharedCode: code,
+        name: String(item.name||'Unnamed Universe'),
+        url: validURL(String(item.url||'')) || 'https://example.com',
+        description: String(item.description||''),
+        mediaKey: existing ? (existing.mediaKey||null) : null,
+        mediaType: existing ? (existing.mediaType||null) : null,
+        created: Number(item.created)||Date.now(),
+        remoteUpdatedAt: Number(item.updatedAt)||Date.now()
+      };
+      await dbPutUniverse(imported);
+      if(existing) changed++; else added++;
+    }
+    await loadUniverses();
+    if(recordHistory && (added || changed)){
+      await addHistory('import',{count:added,before:Math.max(0,state.universes.length-added),after:state.universes.length,sourceCode:code});
+    }
+    await render();
+  }
+
+  async function startConnectionListener(ownerUid, code){
+    if(!firebaseReady() || state.syncUnsubs[ownerUid]) return;
+    const ref = state.firebase.ref('users/' + ownerUid + '/universes');
+    const handler = async () => {
+      try{ await importRemoteSnapshot(ownerUid, code, false); }catch(err){ console.error('Realtime universe sync failed:', err); }
+    };
+    ref.on('value', handler);
+    state.syncUnsubs[ownerUid] = () => ref.off('value', handler);
+  }
+
+  async function startAllConnectionListeners(){
+    for(const [ownerUid, connection] of Object.entries(state.connections || {})){
+      await startConnectionListener(ownerUid, connection.code);
+    }
+  }
+
+  function startOwnConnectionListener(){
+    if(!firebaseReady() || state.syncUnsubs.__ownConnections) return;
+    const ref = state.firebase.ref('users/' + state.firebaseUser.uid + '/connections');
+    const handler = async snap => {
+      state.connections = snap.val() || {};
+      await startAllConnectionListeners();
+      await renderConnections();
+    };
+    ref.on('value', handler);
+    state.syncUnsubs.__ownConnections = () => ref.off('value', handler);
+  }
+
+  async function renderConnections(){
+    const box = $('connectionsList');
+    if(!box) return;
+    box.innerHTML='';
+    const entries = Object.entries(state.connections || {});
+    if(!entries.length){ box.innerHTML='<div class="smallNote">No multiverse links yet.</div>'; return; }
+    for(const [uidKey, c] of entries){
+      const div=document.createElement('div');
+      div.className='historyItem';
+      div.innerHTML='<div class="historyTitle">🤝 Connected universe partner</div><div class="historyMeta">Code: <b>' + escapeHTML(c.code||'') + '</b><br>Future universes from this connection sync automatically.</div>';
+      box.appendChild(div);
+    }
+  }
+
+  function handleJoinHash(){
+    const match = location.hash.match(/^#join=([^&]+)/);
+    if(!match) return;
+    try{ $('joinCode').value = decodeURIComponent(match[1]); }catch(_){ $('joinCode').value = match[1]; }
+    closePanels();
+    $('connectPanel').classList.remove('hidden');
+    $('connectPanel').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+
+  async function loadUniverses(){
+    const rows = await new Promise((resolve,reject)=>{
+      const tx = state.db.transaction(UNIVERSE_STORE,'readonly');
+      const req = tx.objectStore(UNIVERSE_STORE).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+    state.universes = Array.isArray(rows) ? rows : [];
+  }
+
+  async function loadHistory(){
+    const rows = await dbGetAllHistory();
+    state.history = Array.isArray(rows) ? rows.sort((a,b)=>(b.time||0)-(a.time||0)) : [];
+  }
+
+  async function addHistory(type, details){
+    const entry = Object.assign({id:uid('history'), type, time:Date.now()}, details || {});
+    await dbPutHistory(entry);
+    state.history.unshift(entry);
+  }
+
+  async function migrateLegacyLocalStorage(){
+    let old = null;
+    try{ old = localStorage.getItem('mv_meta'); }catch(err){ console.warn('Legacy localStorage unavailable:', err); return; }
+    if(!old) return;
+    try{
+      const parsed = JSON.parse(old);
+      if(Array.isArray(parsed) && parsed.length && state.universes.length === 0){
+        for(const item of parsed){
+          await dbPutUniverse({
+            id: item.id || uid('u'),
+            name: String(item.name || 'Unnamed Universe'),
+            url: String(item.url || ''),
+            description: String(item.description || item.desc || ''),
+            mediaKey: item.mediaKey || null,
+            mediaType: item.mediaType || null,
+            created: Number(item.created) || Date.now()
+          });
+        }
+        await loadUniverses();
+      }
+    }catch(err){ console.warn('Legacy metadata migration skipped:', err); }
+  }
+
+  function validURL(raw){
+    let url = raw.trim();
+    if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    try{
+      const parsed = new URL(url);
+      if(parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+      return parsed.href;
+    }catch(_){ return null; }
+  }
+
+  function openPanel(id){
+    $(id).classList.remove('hidden');
+    $(id).scrollIntoView({behavior:'smooth', block:'center'});
+  }
+
+  function closePanels(){
+    $('universePanel').classList.add('hidden');
+    $('portalPanel').classList.add('hidden');
+    $('sharePanel').classList.add('hidden');
+  }
+
+  function resetUniverseForm(){
+    state.editingId = null;
+    state.pendingUniverseMedia = null;
+    state.removeUniverseMedia = false;
+    $('universePanelTitle').textContent = 'New Universe';
+    $('name').value = '';
+    $('url').value = '';
+    $('desc').value = '';
+    $('uCamera').value = '';
+    $('uGallery').value = '';
+    $('uFiles').value = '';
+    showPreview($('uPreview'), null, null);
+    clearMsg('formMsg');
+  }
+
+  function openCreate(){
+    closePanels();
+    resetUniverseForm();
+    openPanel('universePanel');
+    setTimeout(() => $('name').focus(), 50);
+  }
+
+  async function openEdit(id){
+    const u = state.universes.find(item => item.id === id);
+    if(!u) return;
+    closePanels();
+    state.editingId = id;
+    state.pendingUniverseMedia = null;
+    state.removeUniverseMedia = false;
+    $('universePanelTitle').textContent = 'Edit Universe';
+    $('name').value = u.name || '';
+    $('url').value = u.url || '';
+    $('desc').value = u.description || '';
+    clearMsg('formMsg');
+    openPanel('universePanel');
+    if(u.mediaKey){
+      const blob = await dbGetMedia(u.mediaKey);
+      if(blob) showPreview($('uPreview'), blob, u.mediaType);
+      else showPreview($('uPreview'), null, null);
+    }else showPreview($('uPreview'), null, null);
+  }
+
+  function showPreview(container, blob, type){
+    container.innerHTML = '';
+    if(!blob){
+      container.style.display = 'none';
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    container.style.display = 'block';
+    if(type === 'video'){
+      const v = document.createElement('video');
+      v.src = url;
+      v.controls = true;
+      v.muted = true;
+      v.playsInline = true;
+      container.appendChild(v);
+    }else{
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = 'Preview';
+      container.appendChild(img);
+    }
+  }
+
+  function readMedia(input, target){
+    const file = input.files && input.files[0];
+    if(!file) return;
+    if(!(file.type.indexOf('image/') === 0 || file.type.indexOf('video/') === 0)){
+      showMsg(target === 'universe' ? 'formMsg' : 'pMsg', 'Choose an image or video file.', 'error');
+      input.value = '';
+      return;
+    }
+    if(target === 'universe'){
+      state.pendingUniverseMedia = {blob:file, type:fileType(file)};
+      showPreview($('uPreview'), file, fileType(file));
+      clearMsg('formMsg');
+    }else{
+      state.pendingPortalMedia = {blob:file, type:fileType(file)};
+      showPreview($('pPreview'), file, fileType(file));
+      clearMsg('pMsg');
+    }
+    input.value = '';
+  }
+
+  async function saveUniverse(){
+    const name = $('name').value.trim();
+    const url = validURL($('url').value);
+    const description = $('desc').value.trim();
+    if(!name){ showMsg('formMsg','Name is required.','error'); return; }
+    if(!url){ showMsg('formMsg','Please enter a valid website URL.','error'); return; }
+
+    const old = state.editingId ? state.universes.find(item => item.id === state.editingId) : null;
+    const id = old ? old.id : uid('u');
+    let mediaKey = old ? (old.mediaKey || null) : null;
+    let mediaType = old ? (old.mediaType || null) : null;
+    const newMedia = state.pendingUniverseMedia;
+    const removeMedia = state.removeUniverseMedia && !newMedia;
+    let savedNewMediaKey = null;
+
+    try{
+      if(newMedia){
+        savedNewMediaKey = uid('media');
+        await dbPutMedia(savedNewMediaKey, newMedia.blob);
+        mediaKey = savedNewMediaKey;
+        mediaType = newMedia.type;
+      }else if(removeMedia){
+        mediaKey = null;
+        mediaType = null;
+      }
+
+      const universe = {
+        id,
+        name,
+        url,
+        description,
+        mediaKey,
+        mediaType,
+        created: old ? old.created : Date.now()
+      };
+
+      await dbPutUniverse(universe);
+      await publishUniverse(universe);
+      if(old && old.mediaKey && (newMedia || removeMedia)) await dbDeleteMedia(old.mediaKey);
+      await loadUniverses();
+      const afterCount = state.universes.length;
+      if(!old){
+        await addHistory('create',{name:universe.name,after:afterCount});
+      }else{
+        await addHistory('update',{label:'Updated “' + universe.name + '”'});
+      }
+      await renderHistory();
+      await render();
+      closePanels();
+      resetUniverseForm();
+    }catch(err){
+      console.error('Save universe failed:', err);
+      if(savedNewMediaKey) try{ await dbDeleteMedia(savedNewMediaKey); }catch(_){ }
+      showMsg('formMsg', 'Could not save this universe. The browser may have reached its storage quota.', 'error');
+    }
+  }
+
+  async function deleteUniverse(id){
+    const u = state.universes.find(item => item.id === id);
+    if(!u) return;
+    if(!confirm('Delete this universe?')) return;
+    try{
+      if(u.mediaKey) await dbDeleteMedia(u.mediaKey);
+      await dbDeleteUniverse(id);
+      if(firebaseReady() && !u.remoteOwnerUid){
+        try{ await state.firebase.ref('users/' + state.firebaseUser.uid + '/universes/' + id).remove(); }catch(err){ console.warn('Remote delete failed:', err); }
+      }
+      await loadUniverses();
+      await addHistory('delete',{name:u.name,after:state.universes.length});
+      await renderHistory();
+      await render();
+    }catch(err){
+      console.error('Delete failed:', err);
+      alert('Could not delete this universe.');
+    }
+  }
+
+  async function render(){
+    const list = $('list');
+    const q = $('search').value.trim().toLowerCase();
+    const items = state.universes
+      .filter(u => !q || String(u.name || '').toLowerCase().includes(q) || String(u.description || '').toLowerCase().includes(q) || String(u.url || '').toLowerCase().includes(q))
+      .sort((a,b) => (b.created || 0) - (a.created || 0));
+
+    list.innerHTML = '';
+    if(!items.length){
+      list.innerHTML = '<div class="empty">🌌 No universes yet.<br>Click “+ Add” to create one.</div>';
+      return;
+    }
+
+    for(const u of items){
+      const card = document.createElement('article');
+      card.className = 'card';
+
+      if(u.mediaKey){
+        try{
+          const blob = await dbGetMedia(u.mediaKey);
+          if(blob){
+            const wrap = document.createElement('div');
+            wrap.className = 'cardMedia';
+            const src = URL.createObjectURL(blob);
+            if(u.mediaType === 'video'){
+              const v = document.createElement('video');
+              v.src = src;
+              v.muted = true;
+              v.loop = true;
+              v.autoplay = true;
+              v.playsInline = true;
+              wrap.appendChild(v);
+            }else{
+              const img = document.createElement('img');
+              img.src = src;
+              img.alt = u.name || 'Universe cover';
+              wrap.appendChild(img);
+            }
+            card.appendChild(wrap);
+          }
+        }catch(err){ console.warn('Media load failed:', err); }
+      }
+
+      const body = document.createElement('div');
+      body.className = 'cardBody';
+      body.innerHTML = '<div class="cardTitle">' + escapeHTML(u.name) + '</div><div class="cardDesc">' + escapeHTML(u.description || '') + '</div><div class="cardUrl">' + escapeHTML(u.url) + '</div>';
+
+      const actions = document.createElement('div');
+      actions.className = 'cardActions';
+
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'btn small';
+      open.textContent = 'Open';
+      open.addEventListener('click', e => {
+        e.stopPropagation();
+        window.open(u.url, '_blank', 'noopener,noreferrer');
+      });
+
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'btn secondary small';
+      edit.textContent = 'Edit';
+      edit.addEventListener('click', e => { e.stopPropagation(); openEdit(u.id); });
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn danger small';
+      del.textContent = 'Delete';
+      del.addEventListener('click', e => { e.stopPropagation(); deleteUniverse(u.id); });
+
+      actions.append(open, edit, del);
+      body.appendChild(actions);
+      card.appendChild(body);
+      list.appendChild(card);
+    }
+  }
+
+  function formatHistoryTime(time){
+    try{return new Date(time).toLocaleString([], {dateStyle:'medium', timeStyle:'short'});}
+    catch(_){return new Date(time).toLocaleString();}
+  }
+
+  async function renderHistory(){
+    const summary = $('historySummary');
+    const list = $('historyList');
+    const total = state.universes.length;
+    const imports = state.history.filter(h=>h.type==='import').reduce((sum,h)=>sum + Number(h.count||0),0);
+    const creates = state.history.filter(h=>h.type==='create').length;
+    summary.textContent = 'Current universes: ' + total + ' • Created here: ' + creates + ' • Imported: ' + imports + '. Imports are added to your existing universes; they never replace them.';
+    list.innerHTML='';
+    if(!state.history.length){
+      list.innerHTML='<div class="empty">🕘 No universe history yet.</div>';
+      return;
+    }
+    state.history.slice(0,100).forEach(h=>{
+      const item=document.createElement('div');
+      item.className='historyItem';
+      if(h.type==='import'){
+        item.innerHTML='<div class="historyTitle">📥 Imported ' + escapeHTML(h.count) + ' universe' + (Number(h.count)===1?'':'s') + '</div><div class="historyMeta">Before: ' + escapeHTML(h.before) + ' • Added: ' + escapeHTML(h.count) + ' • Now: ' + escapeHTML(h.after) + '<br>' + escapeHTML(formatHistoryTime(h.time)) + '</div>';
+      }else if(h.type==='create'){
+        item.innerHTML='<div class="historyTitle">✨ Created “' + escapeHTML(h.name) + '”</div><div class="historyMeta">Total universes: ' + escapeHTML(h.after) + '<br>' + escapeHTML(formatHistoryTime(h.time)) + '</div>';
+      }else if(h.type==='delete'){
+        item.innerHTML='<div class="historyTitle">🗑️ Deleted “' + escapeHTML(h.name) + '”</div><div class="historyMeta">Total universes: ' + escapeHTML(h.after) + '<br>' + escapeHTML(formatHistoryTime(h.time)) + '</div>';
+      }else{
+        item.innerHTML='<div class="historyTitle">📝 ' + escapeHTML(h.label || 'Universe updated') + '</div><div class="historyMeta">' + escapeHTML(formatHistoryTime(h.time)) + '</div>';
+      }
+      list.appendChild(item);
+    });
+  }
+
+  async function loadSetting(key){
+    const row = await dbGetSetting(key);
+    return row ? row.value : null;
+  }
+
+  async function saveSetting(key, value){ await dbPutSetting(key, value); }
+
+  async function loadPortalMedia(){
+    const setting = await loadSetting('portalMedia');
+    if(!setting){
+      showPreview($('pPreview'), null, null);
+      return;
+    }
+    try{
+      const blob = await dbGetMedia(setting.mediaKey);
+      if(blob) showPreview($('pPreview'), blob, setting.mediaType);
+      else showPreview($('pPreview'), null, null);
+    }catch(err){ console.warn('Portal preview failed:', err); }
+  }
+
+  async function applyPortalBackground(){
+    const setting = await loadSetting('portalMedia');
+    const img = $('bgImage');
+    const video = $('bgVideo');
+    img.style.display = 'none';
+    video.style.display = 'none';
+    img.removeAttribute('src');
+    video.removeAttribute('src');
+    if(!setting) return;
+    try{
+      const blob = await dbGetMedia(setting.mediaKey);
+      if(!blob) return;
+      const url = URL.createObjectURL(blob);
+      if(setting.mediaType === 'video'){
+        video.src = url;
+        video.style.display = 'block';
+        video.play().catch(() => {});
+      }else{
+        img.src = url;
+        img.style.display = 'block';
+      }
+    }catch(err){ console.warn('Background load failed:', err); }
+  }
+
+  async function openPortal(){
+    closePanels();
+    state.pendingPortalMedia = null;
+    clearMsg('pMsg');
+    await loadPortalMedia();
+    openPanel('portalPanel');
+  }
+
+  async function savePortal(){
+    const pending = state.pendingPortalMedia;
+    if(!pending){ showMsg('pMsg','Choose a photo or video first.','error'); return; }
+    let newKey = null;
+    try{
+      newKey = uid('portal_media');
+      await dbPutMedia(newKey, pending.blob);
+      const previous = await loadSetting('portalMedia');
+      await saveSetting('portalMedia',{mediaKey:newKey,mediaType:pending.type});
+      if(previous && previous.mediaKey) await dbDeleteMedia(previous.mediaKey);
+      state.pendingPortalMedia = null;
+      await loadPortalMedia();
+      await applyPortalBackground();
+      showMsg('pMsg','Multiverse appearance saved.','ok');
+    }catch(err){
+      console.error('Portal save failed:', err);
+      if(newKey) try{ await dbDeleteMedia(newKey); }catch(_){ }
+      showMsg('pMsg','Could not save the portal media. The browser may have reached its storage quota.','error');
+    }
+  }
+
+  async function removePortal(){
+    try{
+      const previous = await loadSetting('portalMedia');
+      if(previous && previous.mediaKey) await dbDeleteMedia(previous.mediaKey);
+      await dbDeleteSetting('portalMedia');
+      state.pendingPortalMedia = null;
+      showPreview($('pPreview'), null, null);
+      await applyPortalBackground();
+      showMsg('pMsg','Portal media removed.','ok');
+    }catch(err){
+      console.error('Portal remove failed:', err);
+      showMsg('pMsg','Could not remove portal media.','error');
+    }
+  }
+
+  function encodeShare(){
+    const data = state.universes.map(u => ({id:u.id,name:u.name,url:u.url,description:u.description,created:u.created}));
+    const json = JSON.stringify(data);
+    return btoa(unescape(encodeURIComponent(json)));
+  }
+
+  function decodeShare(code){ return JSON.parse(decodeURIComponent(escape(atob(code)))); }
+
+  async function importShare(){
+    const raw = $('importCode').value.trim();
+    if(!raw){ alert('Paste a share code, invite code, or invite link first.'); return; }
+
+    // New format: a simple invite code such as 4 or JANN.
+    const maybeCode = validLinkCode(raw);
+    if(maybeCode && firebaseReady()){
+      $('joinCode').value = maybeCode;
+      closePanels();
+      $('connectPanel').classList.remove('hidden');
+      $('connectPanel').scrollIntoView({behavior:'smooth',block:'center'});
+      await joinShareCode();
+      return;
+    }
+
+    // New format: the HTTPS invite link generated by this portal.
+    try{
+      const parsed = new URL(raw);
+      const hashMatch = parsed.hash.match(/^#join=([^&]+)/);
+      if(hashMatch && firebaseReady()){
+        $('joinCode').value = decodeURIComponent(hashMatch[1]);
+        closePanels();
+        $('connectPanel').classList.remove('hidden');
+        $('connectPanel').scrollIntoView({behavior:'smooth',block:'center'});
+        await joinShareCode();
+        return;
+      }
+    }catch(_){ }
+
+    // Backward-compatible offline metadata import. Existing universes remain.
+    try{
+      const data = decodeShare(raw);
+      if(!Array.isArray(data)) throw new Error('Invalid');
+      const before = state.universes.length;
+      let added = 0;
+      for(const item of data){
+        const url = validURL(String(item.url || ''));
+        if(!url) continue;
+        const imported = {id:uid('import'),name:String(item.name||'Unnamed Universe'),url,description:String(item.description||''),mediaKey:null,mediaType:null,created:Date.now()+added};
+        await dbPutUniverse(imported);
+        added++;
+      }
+      await loadUniverses();
+      const after = state.universes.length;
+      await addHistory('import',{count:added,before,after});
+      await renderHistory();
+      await render();
+      $('sharePanel').classList.add('hidden');
+      $('importCode').value='';
+      if(added===0) alert('No valid universes were found in that share code.');
+      else alert('Imported ' + added + ' universe' + (added===1?'':'s') + '. Your existing ' + before + ' universe' + (before===1?'':'s') + ' were kept, so you now have ' + after + ' total.');
+    }catch(err){
+      console.error('Import failed:', err);
+      alert(firebaseReady() ? 'That is not a valid invite code/link or old share code.' : 'Enter a share code or invite link. Realtime joining requires Firebase configuration.');
+    }
+  }
+
+  async function copyShare(){
+    const field = $('shareCode');
+    const value = field.value;
+    if(!value) return;
+
+    try{
+      if(navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+        await navigator.clipboard.writeText(value);
+        alert('Share code copied!');
+        return;
+      }
+    }catch(err){ console.warn('Clipboard API unavailable:', err); }
+
+    try{
+      field.focus();
+      field.select();
+      field.setSelectionRange(0, field.value.length);
+      const copied = document.execCommand('copy');
+      if(copied){
+        alert('Share code copied!');
+        return;
+      }
+    }catch(err){ console.warn('Legacy copy failed:', err); }
+
+    field.focus();
+    field.select();
+    alert('Your browser blocked automatic copying. The code is selected now — use Copy from the browser selection menu.');
+  }
+
+  /* ================= MUSIC — USER-GESTURE YOUTUBE PLAYER =================
+     Playback is requested only from the Moonlight button click.
+     The embedded player remains a normal YouTube player in a compact panel.
+     We do not use a 1px/off-screen/transparent player because YouTube's
+     embedded-player requirements require a real player viewport.
+  */
+  let ytPlayer = null;
+  let ytApiReady = false;
+  let musicPlayerCreated = false;
+  let musicApiLoading = false;
+
+  function setMusicStatus(message, isError){
+    const el = $('musicStatus');
+    if(!el) return;
+    el.textContent = message;
+    el.style.color = isError ? '#fda4af' : 'var(--muted)';
+  }
+
+  function loadYouTubeIframeAPI(){
+    if(window.YT && window.YT.Player){
+      ytApiReady = true;
+      setMusicStatus('Ready — tap 🌙 to play Moonlight.', false);
+      return;
+    }
+
+    window.onYouTubeIframeAPIReady = function(){
+      ytApiReady = true;
+      musicApiLoading = false;
+      setMusicStatus('Ready — tap 🌙 to play Moonlight.', false);
+    };
+
+    if(document.querySelector('script[data-youtube-iframe-api]')){
+      musicApiLoading = true;
+      return;
+    }
+
+    musicApiLoading = true;
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    tag.async = true;
+    tag.dataset.youtubeIframeApi = 'true';
+    tag.onerror = function(){
+      ytApiReady = false;
+      musicApiLoading = false;
+      setMusicStatus('YouTube player API could not load. Check your connection.', true);
+    };
+    document.head.appendChild(tag);
+  }
+
+  function createYouTubePlayer(){
+    if(musicPlayerCreated || !(window.YT && window.YT.Player)) return false;
+
+    try{
+      const playerVars = {
+        autoplay: 0,
+        controls: 1,
+        playsinline: 1,
+        rel: 0,
+        enablejsapi: 1,
+        origin: location.origin
+      };
+
+      /*
+       * On a normal HTTPS GitHub Pages deployment, location.origin is a real
+       * web origin and can be sent as the API client's origin/referrer signal.
+       * A content:// preview cannot manufacture an HTTP Referer; that is an
+       * environment limitation, not something JavaScript can safely bypass.
+       */
+      if(/^https?:$/.test(location.protocol)){
+        playerVars.origin = location.origin;
+        playerVars.widget_referrer = location.href;
+      }else{
+        delete playerVars.origin;
+        delete playerVars.widget_referrer;
+      }
+
+      ytPlayer = new YT.Player('musicFrame', {
+        width: '100%',
+        height: '270',
+        videoId: SONG_ID,
+        playerVars: playerVars,
+        events: {
+          onReady: function(){
+            setMusicStatus('Player ready — tap 🌙 to start Moonlight.', false);
+          },
+          onStateChange: function(event){
+            if(event.data === YT.PlayerState.PLAYING){
+              state.currentMusic = true;
+              $('musicButton').textContent = '⏸️';
+              $('musicButton').classList.add('playing');
+              setMusicStatus('Playing Moonlight.', false);
+            }else if(event.data === YT.PlayerState.PAUSED){
+              state.currentMusic = false;
+              $('musicButton').textContent = '🌙';
+              $('musicButton').classList.remove('playing');
+              setMusicStatus('Paused.', false);
+            }else if(event.data === YT.PlayerState.ENDED){
+              state.currentMusic = false;
+              $('musicButton').textContent = '🌙';
+              $('musicButton').classList.remove('playing');
+              setMusicStatus('Moonlight finished.', false);
+            }
+          },
+          onAutoplayBlocked: function(){
+            state.currentMusic = false;
+            $('musicButton').textContent = '🌙';
+            $('musicButton').classList.remove('playing');
+            setMusicStatus('YouTube blocked scripted playback. Use the player controls to start it.', true);
+          },
+          onError: function(event){
+            state.currentMusic = false;
+            $('musicButton').textContent = '🌙';
+            $('musicButton').classList.remove('playing');
+            const code = event && event.data ? event.data : 'unknown';
+            if(String(code) === '153'){
+              setMusicStatus('YouTube Error 153: this page has no usable HTTP referrer. Open the GitHub Pages HTTPS site, not a content:// preview.', true);
+            }else{
+              setMusicStatus('YouTube player error ' + code + '.', true);
+            }
+          }
+        }
+      });
+
+      musicPlayerCreated = true;
+      return true;
+    }catch(err){
+      console.error('YouTube player creation failed:', err);
+      setMusicStatus('Could not create the YouTube player.', true);
+      return false;
+    }
+  }
+
+  function stopMusic(){
+    if(ytPlayer && typeof ytPlayer.pauseVideo === 'function'){
+      try{ ytPlayer.pauseVideo(); }catch(err){ console.warn('pauseVideo failed:', err); }
+    }
+    state.currentMusic = false;
+    $('musicButton').textContent = '🌙';
+    $('musicButton').classList.remove('playing');
+  }
+
+  function toggleMusic(){
+    /* This handler is attached directly to the user's tap on 🌙. */
+    $('musicPanel').style.display = 'block';
+
+    if(state.currentMusic){
+      stopMusic();
+      return;
+    }
+
+    if(!ytApiReady || !(window.YT && window.YT.Player)){
+      setMusicStatus(musicApiLoading
+        ? 'YouTube player is still loading. Tap 🌙 again when it says Ready.'
+        : 'YouTube player API is unavailable. Check your connection.', true);
+      return;
+    }
+
+    if(!ytPlayer){
+      const created = createYouTubePlayer();
+      if(!created) return;
+    }
+
+    /* The ONLY playback request. It is reached directly from the tap. */
+    try{
+      ytPlayer.playVideo();
+      setMusicStatus('Starting Moonlight…', false);
+    }catch(err){
+      console.error('playVideo failed:', err);
+      setMusicStatus('Playback could not be started from this browser.', true);
+    }
+  }
+
+  function spawnTapEffects(x,y){
+    const ripple = document.createElement('div');
+    ripple.className = 'ripple';
+    ripple.style.left = x + 'px';
+    ripple.style.top = y + 'px';
+    document.body.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 950);
+
+    const text = document.createElement('div');
+    text.className = 'floatText';
+    text.textContent = PET_NAMES[Math.floor(Math.random() * PET_NAMES.length)];
+    text.style.left = x + 'px';
+    text.style.top = y + 'px';
+    text.style.color = ['#f0abfc','#c084fc','#e879f9','#f9a8d4'][Math.floor(Math.random() * 4)];
+    document.body.appendChild(text);
+    setTimeout(() => text.remove(), 2800);
+  }
+
+  function bindFileInput(id,target){ $(id).addEventListener('change', event => readMedia(event.target,target)); }
+
+  $('addBtn').addEventListener('click', openCreate);
+  $('createBtn').addEventListener('click', openCreate);
+  $('cancelBtn').addEventListener('click', () => { resetUniverseForm(); closePanels(); });
+  $('saveBtn').addEventListener('click', saveUniverse);
+  $('search').addEventListener('input', render);
+  $('portalBtn').addEventListener('click', openPortal);
+  $('pSave').addEventListener('click', savePortal);
+  $('pRemove').addEventListener('click', removePortal);
+  $('pClose').addEventListener('click', () => closePanels());
+  bindFileInput('uCamera','universe');
+  bindFileInput('uGallery','universe');
+  bindFileInput('uFiles','universe');
+  bindFileInput('pCamera','portal');
+  bindFileInput('pGallery','portal');
+  bindFileInput('pFiles','portal');
+  $('uRemoveMedia').addEventListener('click', () => { state.pendingUniverseMedia = null; state.removeUniverseMedia = true; $('uCamera').value = ''; $('uGallery').value = ''; $('uFiles').value = ''; showPreview($('uPreview'),null,null); clearMsg('formMsg'); });
+  $('historyBtn').addEventListener('click', async () => { closePanels(); await loadHistory(); await renderHistory(); $('historyPanel').classList.remove('hidden'); $('historyPanel').scrollIntoView({behavior:'smooth',block:'center'}); });
+  $('closeHistory').addEventListener('click', () => $('historyPanel').classList.add('hidden'));
+  $('clearHistory').addEventListener('click', async () => { if(!confirm('Clear history only? Your universes will NOT be deleted.')) return; try{ await dbClearHistory(); state.history=[]; await renderHistory(); }catch(err){ alert('Could not clear history.'); } });
+  $('shareBtn').addEventListener('click', () => { closePanels(); $('sharePanel').classList.remove('hidden'); $('shareCode').value = encodeShare(); $('sharePanel').scrollIntoView({behavior:'smooth',block:'center'}); });
+  $('connectBtn').addEventListener('click', async () => { closePanels(); $('connectPanel').classList.remove('hidden'); await renderConnections(); $('connectPanel').scrollIntoView({behavior:'smooth',block:'center'}); });
+  $('closeConnect').addEventListener('click', () => $('connectPanel').classList.add('hidden'));
+  $('claimCodeBtn').addEventListener('click', claimShareCode);
+  $('joinCodeBtn').addEventListener('click', joinShareCode);
+  $('closeShare').addEventListener('click', () => $('sharePanel').classList.add('hidden'));
+  $('copyBtn').addEventListener('click', copyShare);
+  $('importBtn').addEventListener('click', importShare);
+  $('musicButton').addEventListener('click', toggleMusic);
+
+  document.addEventListener('pointerdown', event => {
+    if(event.target.closest('button,input,textarea,label,a')) return;
+    spawnTapEffects(event.clientX,event.clientY);
+  }, {passive:true});
+
+  async function init(){
+    try{
+      state.db = await openDB();
+      await migrateLegacyLocalStorage();
+      await loadUniverses();
+      await loadHistory();
+      await renderHistory();
+      await render();
+      await applyPortalBackground();
+      await initFirebase();
+      await publishAllUniverses();
+      handleJoinHash();
+      console.log('Multiverse Portal initialized successfully.');
+    }catch(err){
+      console.error('Portal initialization failed:', err);
+      $('list').innerHTML = '<div class="empty">The portal could not initialize its local database. Try opening the page in a normal browser tab instead of a restricted preview.</div>';
+    }
+  }
+
+  // Load only the API library. This does NOT play anything.
+  // Playback remains strictly user-gesture-only through toggleMusic().
+  loadYouTubeIframeAPI();
+  init();
+})();
+</script>
+</body>
+</html>
